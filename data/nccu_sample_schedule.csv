@@ -1,0 +1,7 @@
+building_code,room_number,day_of_week,periods,course_code,course_name,instructor
+GB,270101,1,D56,CS301,物件導向程式設計實務,陳教授
+COM,260204,2,234,FIN201,公司理財,林教授
+INF,140101,3,56,MIS402,雲端系統與資料工程,蔡教授
+DY,210202,4,CD,GEN112,數位人文導論,黃教授
+BN,330204,5,34,LIT305,台灣當代小說選讀,鄭教授
+RES,250101,3,EFG,POL502,公共政策專題研究,吳教授

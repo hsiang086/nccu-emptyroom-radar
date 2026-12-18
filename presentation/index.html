@@ -1,0 +1,1706 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>政大空教室雷達 — 3～5 分鐘期末簡報</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F8F7F3'/%3E%3Crect x='4' y='4' width='24' height='24' fill='none' stroke='%231F2BE0' stroke-width='3'/%3E%3Crect x='10' y='10' width='12' height='12' fill='%231F2BE0'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* ===========================================
+       FIXED 16:9 STAGE: MANDATORY BASE STYLES
+       Include this ENTIRE file in every presentation.
+       Slides are authored at 1920×1080 and scaled as a whole.
+       =========================================== */
+
+    /* 1. Lock the browser viewport */
+    html,
+    body {
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        overflow: hidden;
+        background: var(--stage-bg, #000);
+    }
+
+    /* 2. Full-window deck viewport */
+    .deck-viewport {
+        position: fixed;
+        inset: 0;
+        overflow: hidden;
+        background: var(--stage-bg, #000);
+    }
+
+    /* 3. Fixed 16:9 design canvas.
+       JavaScript sets transform: translate(...) scale(...). */
+    .deck-stage {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        transform-origin: 0 0;
+        background: var(--slide-bg, #fff);
+    }
+
+    /* 4. Slides stack inside the fixed stage.
+       Content must be laid out at 1920×1080, not reflowed per device. */
+    .slide {
+        position: absolute;
+        inset: 0;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        display: block;
+        visibility: hidden;
+        opacity: 0;
+        pointer-events: none;
+        background: var(--slide-bg, #fff);
+    }
+
+    .slide.active,
+    .slide.visible {
+        visibility: visible;
+        opacity: 1;
+        pointer-events: auto;
+        z-index: 1;
+    }
+
+    /* 5. Keep media inside authored slide bounds */
+    img,
+    video,
+    canvas,
+    svg {
+        max-width: 100%;
+        max-height: 100%;
+    }
+
+    /* 6. Presentation chrome stays outside the slide design system */
+    .deck-controls {
+        position: fixed;
+        left: 50%;
+        bottom: 22px;
+        transform: translateX(-50%);
+        z-index: 1000;
+    }
+
+    /* 7. Print one fixed-size slide per page */
+    @media print {
+        html,
+        body {
+            width: 1920px;
+            height: auto;
+            overflow: visible;
+            background: #fff;
+        }
+
+        .deck-viewport {
+            position: static;
+            overflow: visible;
+            background: #fff;
+        }
+
+        .deck-stage {
+            position: static;
+            width: auto;
+            height: auto;
+            transform: none !important;
+            background: none;
+        }
+
+        .slide {
+            position: relative;
+            display: block !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+            pointer-events: auto !important;
+            width: 1920px;
+            height: 1080px;
+            break-after: page;
+            page-break-after: always;
+        }
+
+        .slide:last-child {
+            break-after: auto;
+            page-break-after: auto;
+        }
+
+        .deck-controls {
+            display: none !important;
+        }
+    }
+
+    /* 8. Reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+            animation-duration: 0.01ms !important;
+            transition-duration: 0.2s !important;
+        }
+    }
+
+    /* ===========================================
+       HIGH-CONTRAST CLEAN PRESENTATION SYSTEM
+       Warm Paper #F8F7F3 + Deep Charcoal #181D27 + Cobalt #1F2BE0
+       =========================================== */
+    :root {
+      --stage-bg: #111520;
+      --slide-bg: #F8F7F3;
+      --paper: #F8F7F3;
+      --surface: #FFFFFF;
+      --surface-soft: #F1EFE8;
+      --border: #D8D5CB;
+      --ink: #181D27;
+      --ink-muted: #525C6E;
+      --cobalt: #1F2BE0;
+      --cobalt-soft: #ECEEFF;
+
+      --good: #0F766E;
+      --good-bg: #E6F4F1;
+      --tight: #B45309;
+      --tight-bg: #FEF3C7;
+      --full: #B91C1C;
+      --full-bg: #FEE2E2;
+
+      --font-sans: "Noto Sans TC", "Plus Jakarta Sans", sans-serif;
+      --font-en: "Plus Jakarta Sans", "Noto Sans TC", sans-serif;
+      --font-mono: "DM Mono", ui-monospace, monospace;
+
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --duration: 0.48s;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    .deck-stage {
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--font-sans);
+    }
+
+    .slide {
+      background: var(--paper);
+      color: var(--ink);
+      transition: opacity 0.25s ease;
+    }
+
+    /* ===========================================
+       SHARED SLIDE SHELL (TOP BAR + CONTENT + FOOTER)
+       =========================================== */
+    .slide-inner {
+      position: absolute;
+      inset: 56px 84px 72px 84px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .slide-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      padding-bottom: 20px;
+      border-bottom: 2px solid var(--cobalt);
+      flex-shrink: 0;
+    }
+
+    .kicker {
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 500;
+      color: var(--cobalt);
+      margin-bottom: 8px;
+      letter-spacing: 0.04em;
+    }
+
+    .h1-slide {
+      font-size: 54px;
+      font-weight: 900;
+      line-height: 1.22;
+      color: var(--ink);
+      letter-spacing: 0;
+    }
+
+    .slide-tag {
+      font-family: var(--font-mono);
+      font-size: 22px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      padding-bottom: 6px;
+    }
+
+    .slide-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 16px;
+      border-top: 1.5px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 19px;
+      color: var(--ink-muted);
+      flex-shrink: 0;
+    }
+
+    .page-badge {
+      color: var(--cobalt);
+      font-weight: 500;
+    }
+
+    .body-text {
+      font-size: 27px;
+      line-height: 1.62;
+      color: var(--ink);
+      letter-spacing: 0;
+    }
+
+    .muted-text {
+      font-size: 25px;
+      line-height: 1.6;
+      color: var(--ink-muted);
+      letter-spacing: 0;
+    }
+
+    .mono-code {
+      font-family: var(--font-mono);
+      font-size: 22px;
+      color: var(--cobalt);
+      background: var(--cobalt-soft);
+      padding: 2px 8px;
+    }
+
+    /* Staggered reveal animations */
+    .reveal {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity var(--duration) var(--ease-out),
+                  transform var(--duration) var(--ease-out);
+    }
+
+    .slide.visible .reveal {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .slide.visible .r1 { transition-delay: 0.05s; }
+    .slide.visible .r2 { transition-delay: 0.12s; }
+    .slide.visible .r3 { transition-delay: 0.19s; }
+    .slide.visible .r4 { transition-delay: 0.26s; }
+    .slide.visible .r5 { transition-delay: 0.33s; }
+
+    /* ===========================================
+       SLIDE 01: COVER
+       =========================================== */
+    .cover-wrap {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 100%;
+    }
+
+    .cover-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 20px;
+      border-bottom: 2px solid var(--cobalt);
+    }
+
+    .cover-course {
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--cobalt);
+      letter-spacing: 0;
+    }
+
+    .cover-id-pill {
+      font-family: var(--font-mono);
+      font-size: 24px;
+      font-weight: 500;
+      background: var(--cobalt);
+      color: #FFFFFF;
+      padding: 10px 24px;
+    }
+
+    .cover-center {
+      padding: 18px 0;
+    }
+
+    .cover-title {
+      font-size: 118px;
+      font-weight: 900;
+      line-height: 1.15;
+      color: var(--cobalt);
+      letter-spacing: 0;
+      margin-bottom: 18px;
+    }
+
+    .cover-en {
+      font-family: var(--font-en);
+      font-size: 40px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      margin-bottom: 32px;
+    }
+
+    .cover-sub {
+      font-size: 40px;
+      font-weight: 700;
+      line-height: 1.5;
+      color: var(--ink);
+      letter-spacing: 0;
+      max-width: 1520px;
+    }
+
+    .cover-chips {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 28px;
+      margin-top: 42px;
+    }
+
+    .chip-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-top: 5px solid var(--cobalt);
+      padding: 26px 30px;
+    }
+
+    .chip-num {
+      font-family: var(--font-en);
+      font-size: 56px;
+      font-weight: 800;
+      color: var(--cobalt);
+      line-height: 1.1;
+      margin-bottom: 8px;
+    }
+
+    .chip-label {
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    /* ===========================================
+       SLIDE 02: PROBLEM (3 CARDS)
+       =========================================== */
+    .cards-3col {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 36px;
+      margin: 28px 0;
+      flex: 1;
+      align-items: stretch;
+    }
+
+    .pain-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      padding: 40px 36px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .pain-num {
+      font-family: var(--font-en);
+      font-size: 72px;
+      font-weight: 800;
+      color: var(--cobalt);
+      line-height: 1;
+      margin-bottom: 24px;
+    }
+
+    .pain-title {
+      font-size: 38px;
+      font-weight: 900;
+      line-height: 1.35;
+      color: var(--ink);
+      margin-bottom: 20px;
+    }
+
+    .pain-note {
+      margin-top: 24px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--cobalt);
+    }
+
+    /* ===========================================
+       SLIDE 03: HOW TO USE IN 3 STEPS
+       =========================================== */
+    .steps-flow {
+      display: grid;
+      grid-template-columns: 1fr 56px 1fr 56px 1fr;
+      gap: 16px;
+      margin: 34px 0 26px;
+      flex: 1;
+      align-items: stretch;
+    }
+
+    .step-card {
+      background: var(--surface);
+      border: 2px solid var(--cobalt);
+      padding: 38px 34px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .step-pill {
+      display: inline-block;
+      background: var(--cobalt);
+      color: #FFFFFF;
+      font-size: 24px;
+      font-weight: 700;
+      padding: 8px 20px;
+      margin-bottom: 26px;
+      align-self: flex-start;
+    }
+
+    .step-title {
+      font-size: 38px;
+      font-weight: 900;
+      line-height: 1.35;
+      color: var(--ink);
+      margin-bottom: 18px;
+    }
+
+    .step-arrow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-en);
+      font-size: 48px;
+      font-weight: 800;
+      color: var(--cobalt);
+    }
+
+    .status-legend-bar {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      padding: 20px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .legend-pills {
+      display: flex;
+      gap: 18px;
+      align-items: center;
+    }
+
+    .pill {
+      font-size: 24px;
+      font-weight: 700;
+      padding: 8px 20px;
+      border: 1.5px solid transparent;
+    }
+
+    .pill-good { background: var(--good-bg); color: var(--good); border-color: var(--good); }
+    .pill-tight { background: var(--tight-bg); color: var(--tight); border-color: var(--tight); }
+    .pill-full { background: var(--full-bg); color: var(--full); border-color: var(--full); }
+
+    /* ===========================================
+       SLIDE 04: LIVE SCREENSHOT 1 (HOME RADAR)
+       =========================================== */
+    .split-shot {
+      display: grid;
+      grid-template-columns: 1.52fr 1fr;
+      gap: 42px;
+      margin: 26px 0;
+      flex: 1;
+      align-items: stretch;
+      min-height: 0;
+    }
+
+    .shot-box {
+      background: var(--surface);
+      border: 2px solid var(--cobalt);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .shot-label {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 19px;
+      color: var(--cobalt);
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .shot-img-wrap {
+      flex: 1;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+    }
+
+    .shot-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+      display: block;
+    }
+
+    .callout-list {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .callout-box {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-left: 6px solid var(--cobalt);
+      padding: 26px 28px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .callout-h {
+      font-size: 32px;
+      font-weight: 900;
+      color: var(--ink);
+      margin-bottom: 10px;
+    }
+
+    /* ===========================================
+       SLIDE 05: LIVE SCREENSHOTS 2 (DETAIL + CSV/KML)
+       =========================================== */
+    .dual-shots {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 34px;
+      margin: 24px 0 18px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .dual-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      padding: 18px 20px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-height: 0;
+    }
+
+    .dual-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+
+    .dual-title {
+      font-size: 30px;
+      font-weight: 900;
+      color: var(--cobalt);
+    }
+
+    .dual-img {
+      flex: 1;
+      overflow: hidden;
+      border: 1.5px solid var(--cobalt);
+      background: #FFFFFF;
+      min-height: 0;
+    }
+
+    .dual-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+      display: block;
+    }
+
+    .bottom-strip {
+      background: var(--cobalt-soft);
+      border: 1.5px solid var(--cobalt);
+      padding: 16px 28px;
+      font-size: 25px;
+      font-weight: 700;
+      color: var(--ink);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    /* ===========================================
+       SLIDE 06: ARCHITECTURE (DJANGO MVT + 4 MODELS)
+       =========================================== */
+    .mvt-row {
+      display: grid;
+      grid-template-columns: 1fr 48px 1fr 48px 1fr;
+      gap: 14px;
+      margin-top: 24px;
+      align-items: stretch;
+    }
+
+    .mvt-box {
+      background: var(--surface);
+      border: 2px solid var(--cobalt);
+      padding: 24px 28px;
+    }
+
+    .mvt-box-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 10px;
+    }
+
+    .mvt-name {
+      font-size: 32px;
+      font-weight: 900;
+      color: var(--cobalt);
+    }
+
+    .mvt-role {
+      font-family: var(--font-mono);
+      font-size: 20px;
+      color: var(--ink-muted);
+    }
+
+    .orm-section-title {
+      font-size: 30px;
+      font-weight: 900;
+      color: var(--ink);
+      margin: 26px 0 14px;
+    }
+
+    .orm-4col {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 24px;
+      flex: 1;
+      margin-bottom: 18px;
+    }
+
+    .orm-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-top: 5px solid var(--cobalt);
+      padding: 24px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .orm-cls {
+      font-family: var(--font-mono);
+      font-size: 25px;
+      font-weight: 500;
+      color: var(--cobalt);
+      margin-bottom: 6px;
+    }
+
+    .orm-zh {
+      font-size: 28px;
+      font-weight: 900;
+      color: var(--ink);
+      margin-bottom: 12px;
+    }
+
+    .orm-method {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 19px;
+      color: var(--cobalt);
+      line-height: 1.5;
+    }
+
+    /* ===========================================
+       SLIDE 07: OOP DESIGN CORE (INHERITANCE, POLYMORPHISM, ENCAPSULATION)
+       =========================================== */
+    .oop-grid {
+      display: grid;
+      grid-template-columns: 1.18fr 0.82fr;
+      gap: 34px;
+      margin: 22px 0 16px;
+      flex: 1;
+    }
+
+    .oop-panel {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      padding: 28px 32px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .oop-panel-title {
+      font-size: 32px;
+      font-weight: 900;
+      color: var(--cobalt);
+      margin-bottom: 14px;
+    }
+
+    .abc-box {
+      background: var(--cobalt);
+      color: #FFFFFF;
+      padding: 18px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 14px 0 18px;
+    }
+
+    .abc-title {
+      font-family: var(--font-mono);
+      font-size: 28px;
+      font-weight: 500;
+    }
+
+    .abc-sig {
+      font-family: var(--font-mono);
+      font-size: 22px;
+      opacity: 0.92;
+    }
+
+    .sub-3col {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      flex: 1;
+    }
+
+    .sub-card {
+      background: var(--surface-soft);
+      border: 1.5px solid var(--cobalt);
+      padding: 20px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .sub-cls {
+      font-family: var(--font-mono);
+      font-size: 21px;
+      font-weight: 500;
+      color: var(--cobalt);
+      margin-bottom: 8px;
+    }
+
+    .sub-zh {
+      font-size: 26px;
+      font-weight: 900;
+      color: var(--ink);
+      margin-bottom: 8px;
+    }
+
+    .oop-right-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .oop-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-left: 6px solid var(--cobalt);
+      padding: 24px 28px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .oop-card-h {
+      font-size: 29px;
+      font-weight: 900;
+      color: var(--ink);
+      margin-bottom: 10px;
+    }
+
+    /* ===========================================
+       SLIDE 08: CLOSING & Q&A
+       =========================================== */
+    .closing-wrap {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 100%;
+    }
+
+    .closing-hero {
+      padding: 24px 0 10px;
+    }
+
+    .closing-big {
+      font-size: 106px;
+      font-weight: 900;
+      line-height: 1.15;
+      color: var(--cobalt);
+      margin-bottom: 20px;
+    }
+
+    .closing-lead {
+      font-size: 36px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.5;
+    }
+
+    .closing-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 36px;
+      margin: 22px 0;
+    }
+
+    .future-box {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      padding: 32px 36px;
+    }
+
+    .future-title {
+      font-size: 32px;
+      font-weight: 900;
+      color: var(--cobalt);
+      margin-bottom: 16px;
+    }
+
+    .info-box {
+      background: var(--cobalt);
+      color: #FFFFFF;
+      padding: 32px 36px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .info-line {
+      font-size: 28px;
+      line-height: 1.65;
+    }
+
+    .info-mono {
+      font-family: var(--font-mono);
+      font-size: 25px;
+      opacity: 0.92;
+    }
+
+    /* ===========================================
+       OUTSIDE-STAGE CONTROLS & INLINE EDITING
+       =========================================== */
+    .deck-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #FFFFFF;
+      border: 1.5px solid var(--cobalt);
+      padding: 8px 16px;
+      font-family: var(--font-mono);
+      color: var(--cobalt);
+    }
+
+    .ctrl-btn {
+      background: transparent;
+      border: 1px solid var(--cobalt);
+      color: var(--cobalt);
+      font-family: var(--font-mono);
+      font-size: 14px;
+      padding: 5px 14px;
+      cursor: pointer;
+    }
+
+    .ctrl-btn:hover:not(:disabled) {
+      background: var(--cobalt);
+      color: #FFFFFF;
+    }
+
+    .ctrl-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .ctrl-counter {
+      font-size: 14px;
+      min-width: 72px;
+      text-align: center;
+    }
+
+    /* Inline Editing Hotzone (400ms JS hover grace period) */
+    .edit-hotzone {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 96px;
+      height: 80px;
+      z-index: 10000;
+      cursor: pointer;
+    }
+
+    .edit-bar {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      z-index: 10001;
+      display: flex;
+      gap: 8px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .edit-bar.show,
+    .edit-bar.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .edit-btn {
+      background: #FFFFFF;
+      color: var(--cobalt);
+      border: 1.5px solid var(--cobalt);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 6px 12px;
+      cursor: pointer;
+    }
+
+    .edit-btn.active {
+      background: var(--cobalt);
+      color: #FFFFFF;
+    }
+
+    .save-btn { display: none; }
+    .edit-bar.active .save-btn { display: inline-block; }
+
+    body.editing-active [contenteditable="true"] {
+      outline: 1.5px dashed var(--cobalt);
+      outline-offset: 4px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Outside-Stage Inline Edit Controls -->
+  <div class="edit-hotzone" id="editHotzone" title="編輯文字 (E)"></div>
+  <div class="edit-bar" id="editBar">
+    <button type="button" class="edit-btn" id="editToggle">EDIT</button>
+    <button type="button" class="edit-btn save-btn" id="exportHtmlBtn">SAVE HTML</button>
+  </div>
+
+  <div class="deck-viewport">
+    <main class="deck-stage" id="deckStage">
+
+      <!-- =========================================
+           SLIDE 01: COVER
+           ========================================= -->
+      <section class="slide active visible" data-screen-label="01 Cover">
+        <div class="slide-inner">
+          <div class="cover-wrap">
+            <div class="cover-top-bar reveal r1">
+              <span class="cover-course">物件導向程式設計 (OOP) 期末專題發表</span>
+              <span class="cover-id-pill">學號 114207441 · 2026.12</span>
+            </div>
+
+            <div class="cover-center">
+              <h1 class="cover-title reveal r2">政大空教室雷達</h1>
+              <p class="cover-en reveal r3">NCCU EmptyRoom Radar</p>
+              <p class="cover-sub reveal r4">下課 10 分鐘，即時鎖定政大 23 棟館舍的可用空教室</p>
+
+              <div class="cover-chips reveal r5">
+                <div class="chip-card">
+                  <div class="chip-num">23 棟</div>
+                  <div class="chip-label">涵蓋山下 17 棟＋山上 6 棟館舍</div>
+                </div>
+                <div class="chip-card">
+                  <div class="chip-num">620 間</div>
+                  <div class="chip-label">教室與研討室完整收錄</div>
+                </div>
+                <div class="chip-card">
+                  <div class="chip-num">16 節</div>
+                  <div class="chip-label">對齊政大 A 節到 H 節官方時間</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="slide-foot">
+              <span>方向鍵 / 空白鍵換頁 · 按 E 可直接修改文字</span>
+              <span class="page-badge">01 / 08</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================
+           SLIDE 02: MOTIVATION / PROBLEM
+           ========================================= -->
+      <section class="slide" data-screen-label="02 Problem">
+        <div class="slide-inner">
+          <header class="slide-head reveal r1">
+            <div>
+              <div class="kicker">02 · MOTIVATION</div>
+              <h2 class="h1-slide">為什麼想做這個網站？</h2>
+            </div>
+            <span class="slide-tag">校園實際需求</span>
+          </header>
+
+          <div class="cards-3col">
+            <div class="pain-card reveal r2">
+              <div>
+                <div class="pain-num">01</div>
+                <h3 class="pain-title">圖書館經常客滿</h3>
+                <p class="body-text">期中期末與午後空堂時，達賢與中正圖書館常一位難求；但同時段各教學大樓裡仍有大量無人使用的空教室。</p>
+              </div>
+              <div class="pain-note">痛點：有空間卻不知道在哪</div>
+            </div>
+
+            <div class="pain-card reveal r3">
+              <div>
+                <div class="pain-num">02</div>
+                <h3 class="pain-title">現有課表查不到「連續空堂」</h3>
+                <p class="body-text">學校傳統系統只能一間一間點進去看整週課表，無法直接篩選「從現在起能連續使用 2 小時以上」的教室。</p>
+              </div>
+              <div class="pain-note">痛點：缺少「現在能坐多久」</div>
+            </div>
+
+            <div class="pain-card reveal r4">
+              <div>
+                <div class="pain-num">03</div>
+                <h3 class="pain-title">難以同時兼顧「距離」與「設備需求」</h3>
+                <p class="body-text">想找離自己近、又有插座與冷氣的教室，過去只能逐棟比對不同系統的設備表與位置，難以在短短下課時間內篩出最佳選項。</p>
+              </div>
+              <div class="pain-note">痛點：缺少多條件篩選與智慧排序</div>
+            </div>
+          </div>
+
+          <div class="slide-foot">
+            <span>政大空教室雷達 · 學號 114207441</span>
+            <span class="page-badge">02 / 08</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================
+           SLIDE 03: HOW TO USE IN 3 STEPS
+           ========================================= -->
+      <section class="slide" data-screen-label="03 How It Works">
+        <div class="slide-inner">
+          <header class="slide-head reveal r1">
+            <div>
+              <div class="kicker">03 · WORKFLOW</div>
+              <h2 class="h1-slide">打開網站只要 3 步驟，馬上找到位置</h2>
+            </div>
+            <span class="slide-tag">操作流程</span>
+          </header>
+
+          <div class="steps-flow">
+            <div class="step-card reveal r2">
+              <div>
+                <span class="step-pill">步驟 1｜選時間與條件</span>
+                <h3 class="step-title">設定時段與設備需求</h3>
+                <p class="body-text">選擇星期與第幾節（預設自動抓取目前時間），再勾選校區與「有插座／有冷氣」條件。</p>
+              </div>
+              <p class="muted-text">也可指定你目前所在的出發大樓</p>
+            </div>
+
+            <div class="step-arrow reveal r2">→</div>
+
+            <div class="step-card reveal r3">
+              <div>
+                <span class="step-pill">步驟 2｜看 3D 地圖挑大樓</span>
+                <h3 class="step-title">一眼掌握全校空房率</h3>
+                <p class="body-text">3D 政大地圖直接標出每棟館舍的「空房數 / 總教室數」，點擊任一大樓就會放大並篩選該棟教室。</p>
+              </div>
+              <p class="muted-text">不用一間一間點課表猜測</p>
+            </div>
+
+            <div class="step-arrow reveal r3">→</div>
+
+            <div class="step-card reveal r4">
+              <div>
+                <span class="step-pill">步驟 3｜選教室直接前往</span>
+                <h3 class="step-title">確認時間、距離與設備</h3>
+                <p class="body-text">清單明確列出剩餘空堂分鐘數、預估步行時間與插座／冷氣設備，並可參考同學即時回報現況。</p>
+              </div>
+              <p class="muted-text">下課 10 分鐘即可安心入座</p>
+            </div>
+          </div>
+
+          <div class="status-legend-bar reveal r5">
+            <span class="body-text" style="font-weight: 700;">地圖支援兩種顯示模式（可於右上角 TWEAKS 一鍵切換）：雙色印刷孔版 ／ 紅黃綠三色燈號</span>
+            <div class="legend-pills">
+              <span class="pill pill-good">充裕（50% 以上空）</span>
+              <span class="pill pill-tight">偏滿（不到一半）</span>
+              <span class="pill pill-full">客滿（0 間）</span>
+            </div>
+          </div>
+
+          <div class="slide-foot">
+            <span>政大空教室雷達 · 學號 114207441</span>
+            <span class="page-badge">03 / 08</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================
+           SLIDE 04: LIVE SCREENSHOT 1 (HOME RADAR)
+           ========================================= -->
+      <section class="slide" data-screen-label="04 Main Screen">
+        <div class="slide-inner">
+          <header class="slide-head reveal r1">
+            <div>
+              <div class="kicker">04 · MAIN INTERFACE</div>
+              <h2 class="h1-slide">介面展示（一）：3D 校園地圖與推薦清單</h2>
+            </div>
+            <span class="slide-tag">HTTP://127.0.0.1:8000</span>
+          </header>
+
+          <div class="split-shot">
+            <div class="shot-box reveal r2">
+              <div class="shot-label">
+                <span>實機首頁畫面</span>
+                <span>23 棟政大館舍 · 620 間教室</span>
+              </div>
+              <div class="shot-img-wrap">
+                <img src="../screenshots/01_home_radar.png" alt="政大空教室雷達首頁實機截圖" />
+              </div>
+            </div>
+
+            <div class="callout-list">
+              <div class="callout-box reveal r3">
+                <h3 class="callout-h">1. 上方：16 節次時間軸</h3>
+                <p class="body-text">隨時切換週一到週五、A 到 H 節；按下播放鍵可自動掃描全天各時段空房變化。</p>
+              </div>
+
+              <div class="callout-box reveal r4">
+                <h3 class="callout-h">2. 左側：3D 政大校園地圖</h3>
+                <p class="body-text">以 OpenStreetMap 真實中心座標對齊 23 棟館舍，支援滑鼠右鍵旋轉 3D 建築與 3 種底圖切換。</p>
+              </div>
+
+              <div class="callout-box reveal r5">
+                <h3 class="callout-h">3. 右側：推薦教室排行榜</h3>
+                <p class="body-text">即時顯示剩餘空堂分鐘數、整日 16 節時間條、預估步行時間，以及上山坡度提醒。</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="slide-foot">
+            <span>政大空教室雷達 · 學號 114207441</span>
+            <span class="page-badge">04 / 08</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================
+           SLIDE 05: LIVE SCREENSHOTS 2 (DETAIL + CSV/KML)
+           ========================================= -->
+      <section class="slide" data-screen-label="05 Details & Extras">
+        <div class="slide-inner">
+          <header class="slide-head reveal r1">
+            <div>
+              <div class="kicker">05 · SUBPAGES &amp; TOOLS</div>
+              <h2 class="h1-slide">介面展示（二）：大樓矩陣、即時回報與匯入匯出</h2>
+            </div>
+            <span class="slide-tag">完整配套功能</span>
+          </header>
+
+          <div class="dual-shots">
+            <div class="dual-card reveal r2">
+              <div class="dual-head">
+                <h3 class="dual-title">整棟大樓 1F–5F 課表矩陣</h3>
+                <span class="muted-text" style="font-size: 22px;">點地圖大樓即可進入</span>
+              </div>
+              <div class="dual-img">
+                <img src="../screenshots/02_building_detail.png" alt="大樓樓層課表矩陣截圖" />
+              </div>
+              <p class="body-text" style="font-size: 24px;">依樓層列出整棟樓每間教室 16 節課表，藍底表示空堂、灰底表示上課中。</p>
+            </div>
+
+            <div class="dual-card reveal r3">
+              <div class="dual-head">
+                <h3 class="dual-title">單間週課表與同學即時回報</h3>
+                <span class="muted-text" style="font-size: 22px;">2 小時後自動過期</span>
+              </div>
+              <div class="dual-img">
+                <img src="../screenshots/03_room_detail.png" alt="教室週課表與同學即時回報截圖" />
+              </div>
+              <p class="body-text" style="font-size: 24px;">學生可回報「開放中、已上鎖、擁擠、冷氣超強」，補足靜態課表看不到的現場狀態。</p>
+            </div>
+          </div>
+
+          <div class="bottom-strip reveal r4">
+            <span>換學期好維護：支援上傳 CSV 檔案批次匯入課表（自動解析如 D56 連續節次）</span>
+            <span style="color: var(--cobalt);">延續作業 4：一鍵匯出 Google Earth KML 2.2 圖資</span>
+          </div>
+
+          <div class="slide-foot">
+            <span>政大空教室雷達 · 學號 114207441</span>
+            <span class="page-badge">05 / 08</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================
+           SLIDE 06: DJANGO MVT & 4 ORM OBJECT MODELS
+           ========================================= -->
+      <section class="slide" data-screen-label="06 Django MVT">
+        <div class="slide-inner">
+          <header class="slide-head reveal r1">
+            <div>
+              <div class="kicker">06 · ARCHITECTURE &amp; DATA MODELS</div>
+              <h2 class="h1-slide">系統架構：Django MVT 與四大物件模型</h2>
+            </div>
+            <span class="slide-tag">資料庫與分層設計</span>
+          </header>
+
+          <div>
+            <div class="mvt-row reveal r2">
+              <div class="mvt-box">
+                <div class="mvt-box-head">
+                  <span class="mvt-name">Model（資料層）</span>
+                  <span class="mvt-role">models.py</span>
+                </div>
+                <p class="body-text" style="font-size: 24px;">以 Django ORM 對應 SQLite 資料表，並將距離、坡度與課表展開邏輯封裝在模型方法中。</p>
+              </div>
+
+              <div class="step-arrow">⇄</div>
+
+              <div class="mvt-box">
+                <div class="mvt-box-head">
+                  <span class="mvt-name">View + Service</span>
+                  <span class="mvt-role">views.py / services/</span>
+                </div>
+                <p class="body-text" style="font-size: 24px;">View 僅負責接收參數與驗證表單，所有空堂計算與排序交給純 Python 服務層執行。</p>
+              </div>
+
+              <div class="step-arrow">⇄</div>
+
+              <div class="mvt-box">
+                <div class="mvt-box-head">
+                  <span class="mvt-name">Template（介面層）</span>
+                  <span class="mvt-role">templates / static</span>
+                </div>
+                <p class="body-text" style="font-size: 24px;">透過 AJAX 呼叫 <span class="mono-code">/api/radar/</span> 取得 JSON，即時重繪 3D 地圖與推薦排行榜。</p>
+              </div>
+            </div>
+
+            <div class="orm-section-title reveal r3">SQLite 關聯式資料模型（4 個核心領域物件，共 620 間教室 · 6,188 筆排課）</div>
+
+            <div class="orm-4col reveal r4">
+              <div class="orm-card">
+                <div>
+                  <div class="orm-cls">CampusBuilding</div>
+                  <div class="orm-zh">校園大樓</div>
+                  <p class="body-text" style="font-size: 23px;">儲存館別代碼、校區（山下／山上）、經緯度與海拔高度。</p>
+                </div>
+                <div class="orm-method">distance_meters_to()<br>walking_minutes_from()</div>
+              </div>
+
+              <div class="orm-card">
+                <div>
+                  <div class="orm-cls">Classroom</div>
+                  <div class="orm-zh">實體教室</div>
+                  <p class="body-text" style="font-size: 23px;">以 ForeignKey 關聯所屬大樓，記錄樓層、容量與插座／冷氣／投影機。</p>
+                </div>
+                <div class="orm-method">building (1:N)<br>has_outlets / has_ac</div>
+              </div>
+
+              <div class="orm-card">
+                <div>
+                  <div class="orm-cls">CourseSchedule</div>
+                  <div class="orm-zh">課程排課</div>
+                  <p class="body-text" style="font-size: 23px;">記錄星期一～五起訖節次、課程名稱與教師。</p>
+                </div>
+                <div class="orm-method">covered_period_codes()<br>展開連續占用節次</div>
+              </div>
+
+              <div class="orm-card">
+                <div>
+                  <div class="orm-cls">RoomStatusReport</div>
+                  <div class="orm-zh">即時眾包回報</div>
+                  <p class="body-text" style="font-size: 23px;">記錄開放中／已上鎖／冷氣超強等標籤與 2 小時有效期限。</p>
+                </div>
+                <div class="orm-method">is_active(now)<br>自動過濾逾期訊息</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="slide-foot">
+            <span>政大空教室雷達 · 學號 114207441</span>
+            <span class="page-badge">06 / 08</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================
+           SLIDE 07: OOP DESIGN CORE (ENCAPSULATION, INHERITANCE, POLYMORPHISM, ABSTRACTION)
+           ========================================= -->
+      <section class="slide" data-screen-label="07 OOP Design">
+        <div class="slide-inner">
+          <header class="slide-head reveal r1">
+            <div>
+              <div class="kicker">07 · OBJECT-ORIENTED DESIGN</div>
+              <h2 class="h1-slide">OOP 物件導向設計核心：封裝、繼承與多型</h2>
+            </div>
+            <span class="slide-tag">課程核心實踐</span>
+          </header>
+
+          <div class="oop-grid">
+            <div class="oop-panel reveal r2">
+              <div>
+                <h3 class="oop-panel-title">1. 繼承與多型：Strategy Pattern 排序策略</h3>
+                <p class="body-text" style="font-size: 24px;">以抽象類別定義統一評分介面，計算引擎 <span class="mono-code">AvailabilityEngine</span> 不需寫死 <span class="mono-code">if/elif</span>，依使用者選項動態注入對應子類別即可重新排序：</p>
+
+                <div class="abc-box">
+                  <span class="abc-title">BaseRoomScorer(ABC)</span>
+                  <span class="abc-sig">@abstractmethod score(avail) -&gt; float</span>
+                </div>
+              </div>
+
+              <div class="sub-3col">
+                <div class="sub-card">
+                  <div>
+                    <div class="sub-cls">LongestFreeScorer</div>
+                    <div class="sub-zh">空最久優先</div>
+                    <p class="body-text" style="font-size: 22px;">最大化連續空堂分鐘數，略扣步行時間權重。</p>
+                  </div>
+                  <span class="mono-code" style="font-size: 18px; align-self: flex-start;">sort=longest</span>
+                </div>
+
+                <div class="sub-card">
+                  <div>
+                    <div class="sub-cls">NearestWalkScorer</div>
+                    <div class="sub-zh">離我最近</div>
+                    <p class="body-text" style="font-size: 22px;">極小化預估步行分鐘數並計入上坡懲罰。</p>
+                  </div>
+                  <span class="mono-code" style="font-size: 18px; align-self: flex-start;">sort=nearest</span>
+                </div>
+
+                <div class="sub-card">
+                  <div>
+                    <div class="sub-cls">BestAmenityScorer</div>
+                    <div class="sub-zh">設備最佳</div>
+                    <p class="body-text" style="font-size: 22px;">加權插座、冷氣、投影機與正向學生回報。</p>
+                  </div>
+                  <span class="mono-code" style="font-size: 18px; align-self: flex-start;">sort=amenity</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="oop-right-stack">
+              <div class="oop-card reveal r3">
+                <h3 class="oop-card-h">2. 封裝：值物件 <span class="mono-code">NCCUTimetable</span> &amp; <span class="mono-code">PeriodSlot</span></h3>
+                <p class="body-text" style="font-size: 24px;">以 <span class="mono-code">@dataclass(frozen=True)</span> 封裝政大 16 節次起訖時間，將簡寫解析 <span class="mono-code">parse_period_string("D56")</span> 與跨節連續空堂計算集中在單一不可變領域物件中。</p>
+              </div>
+
+              <div class="oop-card reveal r4">
+                <h3 class="oop-card-h">3. 抽象與跨作業重用：匯入與 KML 輸出器</h3>
+                <p class="body-text" style="font-size: 24px;"><span class="mono-code">ScheduleCSVImporter</span> 封裝交易式批次匯入與錯誤摘要；<span class="mono-code">RadarKMLExporter</span> 延續作業 4 的 <span class="mono-code">BaseExporter</span> 抽象架構，輸出標準 KML 2.2 圖資。</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="bottom-strip reveal r5">
+            <span>物件導向測試成果：Django 領域與端點測試 7/7 全數通過（100%）</span>
+            <span style="color: var(--cobalt);">作業 4 航測 .SEL 轉換工具 9/9 測試同步通過</span>
+          </div>
+
+          <div class="slide-foot">
+            <span>政大空教室雷達 · 學號 114207441</span>
+            <span class="page-badge">07 / 08</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================
+           SLIDE 08: CLOSING & Q&A
+           ========================================= -->
+      <section class="slide" data-screen-label="08 Closing">
+        <div class="slide-inner">
+          <div class="closing-wrap">
+            <div class="cover-top-bar reveal r1">
+              <span class="cover-course">08 · SUMMARY &amp; Q&amp;A</span>
+              <span class="cover-id-pill">政大空教室雷達 · 報告完畢</span>
+            </div>
+
+            <div class="closing-hero">
+              <h2 class="closing-big reveal r2">謝謝聆聽 · 歡迎提問</h2>
+              <p class="closing-lead reveal r3">讓每一節 10 分鐘下課，都能精準找到最適合落腳的教室</p>
+            </div>
+
+            <div class="closing-grid reveal r4">
+              <div class="future-box">
+                <h3 class="future-title">未來擴充方向</h3>
+                <p class="body-text" style="margin-bottom: 14px;">1. 串接政大選課系統，每學期自動更新正式課表與臨時教室借用狀態。</p>
+                <p class="body-text">2. 包裝為手機 PWA 應用，並於下一堂課前 10 分鐘主動提醒離場。</p>
+              </div>
+
+              <div class="info-box">
+                <div class="info-line"><strong>報告學生：</strong>學號 114207441</div>
+                <div class="info-mono">本地網站：http://127.0.0.1:8000</div>
+                <div class="info-mono">管理後台：http://127.0.0.1:8000/admin/</div>
+                <div class="info-mono">核心技術：Django 5 · SQLite · MapLibre GL 3D</div>
+              </div>
+            </div>
+
+            <div class="slide-foot">
+              <span>方向鍵 / 空白鍵翻頁 · 政大空教室雷達 期末專題</span>
+              <span class="page-badge">08 / 08</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Outside-Stage Navigation Controls -->
+  <nav class="deck-controls" aria-label="Slide controls">
+    <button type="button" class="ctrl-btn" id="prevBtn">PREV</button>
+    <span class="ctrl-counter" id="slideCounter">01 / 08</span>
+    <button type="button" class="ctrl-btn" id="nextBtn">NEXT</button>
+  </nav>
+
+  <script>
+    /* ===========================================
+       SLIDE PRESENTATION CONTROLLER
+       Fixed 1920x1080 stage scaling, keyboard/touch/wheel nav,
+       localStorage persistence, and inline editing with Ctrl/Cmd+S export.
+       =========================================== */
+    class SlidePresentation {
+      constructor() {
+        this.slides = Array.from(document.querySelectorAll('.slide'));
+        this.stage = document.getElementById('deckStage');
+        this.prevBtn = document.getElementById('prevBtn');
+        this.nextBtn = document.getElementById('nextBtn');
+        this.counter = document.getElementById('slideCounter');
+        this.storageKeyIndex = 'nccu_radar_slide_index_v6';
+        this.storageKeyEdits = 'nccu_radar_slide_edits_v6';
+        this.currentSlide = 0;
+        this.isEditing = false;
+        this.wheelLock = false;
+        this.touchStartX = 0;
+        this.touchStartY = 0;
+
+        this.restoreEdits();
+        this.setupStageScale();
+        this.setupControls();
+        this.setupKeyboardNav();
+        this.setupTouchNav();
+        this.setupWheelNav();
+        this.setupInlineEditing();
+
+        const saved = parseInt(localStorage.getItem(this.storageKeyIndex) || '0', 10);
+        this.showSlide(Number.isFinite(saved) ? saved : 0);
+      }
+
+      setupStageScale() {
+        const scale = () => {
+          const factor = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+          const x = Math.round((window.innerWidth - 1920 * factor) / 2);
+          const y = Math.round((window.innerHeight - 1080 * factor) / 2);
+          this.stage.style.transform = `translate(${x}px, ${y}px) scale(${factor})`;
+        };
+        scale();
+        window.addEventListener('resize', scale);
+      }
+
+      setupControls() {
+        this.prevBtn.addEventListener('click', () => this.showSlide(this.currentSlide - 1));
+        this.nextBtn.addEventListener('click', () => this.showSlide(this.currentSlide + 1));
+      }
+
+      setupKeyboardNav() {
+        document.addEventListener('keydown', (e) => {
+          if (e.target && e.target.getAttribute && e.target.getAttribute('contenteditable') === 'true') {
+            if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
+              e.preventDefault();
+              this.exportEditedHtml();
+            }
+            return;
+          }
+
+          if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+            e.preventDefault();
+            this.showSlide(this.currentSlide + 1);
+          } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+            e.preventDefault();
+            this.showSlide(this.currentSlide - 1);
+          } else if (e.key === 'Home') {
+            e.preventDefault();
+            this.showSlide(0);
+          } else if (e.key === 'End') {
+            e.preventDefault();
+            this.showSlide(this.slides.length - 1);
+          } else if (e.key === 'e' || e.key === 'E') {
+            e.preventDefault();
+            this.toggleEditMode();
+          } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
+            e.preventDefault();
+            this.exportEditedHtml();
+          }
+        });
+      }
+
+      setupTouchNav() {
+        document.addEventListener('touchstart', (e) => {
+          if (e.touches.length !== 1) return;
+          this.touchStartX = e.touches[0].clientX;
+          this.touchStartY = e.touches[0].clientY;
+        }, { passive: true });
+
+        document.addEventListener('touchend', (e) => {
+          if (e.changedTouches.length !== 1) return;
+          const dx = e.changedTouches[0].clientX - this.touchStartX;
+          const dy = e.changedTouches[0].clientY - this.touchStartY;
+          if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) {
+            if (dx < 0) this.showSlide(this.currentSlide + 1);
+            else this.showSlide(this.currentSlide - 1);
+          }
+        }, { passive: true });
+      }
+
+      setupWheelNav() {
+        document.addEventListener('wheel', (e) => {
+          if (this.wheelLock || this.isEditing) return;
+          if (Math.abs(e.deltaY) < 28) return;
+          this.wheelLock = true;
+          if (e.deltaY > 0) this.showSlide(this.currentSlide + 1);
+          else this.showSlide(this.currentSlide - 1);
+          setTimeout(() => { this.wheelLock = false; }, 380);
+        }, { passive: true });
+      }
+
+      showSlide(index) {
+        this.currentSlide = Math.max(0, Math.min(index, this.slides.length - 1));
+        this.slides.forEach((slide, i) => {
+          const on = i === this.currentSlide;
+          slide.classList.toggle('active', on);
+          slide.classList.toggle('visible', on);
+        });
+        const label = String(this.currentSlide + 1).padStart(2, '0') + ' / ' + String(this.slides.length).padStart(2, '0');
+        this.counter.textContent = label;
+        this.prevBtn.disabled = this.currentSlide === 0;
+        this.nextBtn.disabled = this.currentSlide === this.slides.length - 1;
+        try {
+          localStorage.setItem(this.storageKeyIndex, String(this.currentSlide));
+        } catch (_) {}
+      }
+
+      setupInlineEditing() {
+        const hotzone = document.getElementById('editHotzone');
+        const editBar = document.getElementById('editBar');
+        const editToggle = document.getElementById('editToggle');
+        const exportBtn = document.getElementById('exportHtmlBtn');
+        let hideTimeout = null;
+
+        const editableSelectors = 'h1, h2, h3, p, .chip-num, .chip-label, .info-line, .info-mono';
+        this.editableEls = Array.from(this.stage.querySelectorAll(editableSelectors));
+        this.editableEls.forEach((el, idx) => {
+          el.dataset.editKey = 'el_' + idx;
+          el.addEventListener('input', () => this.saveEdits());
+        });
+
+        hotzone.addEventListener('mouseenter', () => {
+          clearTimeout(hideTimeout);
+          editBar.classList.add('show');
+        });
+        hotzone.addEventListener('mouseleave', () => {
+          hideTimeout = setTimeout(() => {
+            if (!this.isEditing) editBar.classList.remove('show');
+          }, 400);
+        });
+        editBar.addEventListener('mouseenter', () => {
+          clearTimeout(hideTimeout);
+        });
+        editBar.addEventListener('mouseleave', () => {
+          hideTimeout = setTimeout(() => {
+            if (!this.isEditing) editBar.classList.remove('show');
+          }, 400);
+        });
+        hotzone.addEventListener('click', () => this.toggleEditMode());
+        editToggle.addEventListener('click', () => this.toggleEditMode());
+        exportBtn.addEventListener('click', () => this.exportEditedHtml());
+      }
+
+      toggleEditMode() {
+        this.isEditing = !this.isEditing;
+        const editBar = document.getElementById('editBar');
+        const editToggle = document.getElementById('editToggle');
+        editBar.classList.toggle('active', this.isEditing);
+        editBar.classList.toggle('show', this.isEditing);
+        editToggle.classList.toggle('active', this.isEditing);
+        editToggle.textContent = this.isEditing ? 'DONE' : 'EDIT';
+        document.body.classList.toggle('editing-active', this.isEditing);
+
+        this.editableEls.forEach((el) => {
+          el.setAttribute('contenteditable', this.isEditing ? 'true' : 'false');
+        });
+      }
+
+      saveEdits() {
+        const data = {};
+        this.editableEls.forEach((el) => {
+          data[el.dataset.editKey] = el.innerHTML;
+        });
+        try {
+          localStorage.setItem(this.storageKeyEdits, JSON.stringify(data));
+        } catch (_) {}
+      }
+
+      restoreEdits() {
+        try {
+          const raw = localStorage.getItem(this.storageKeyEdits);
+          if (!raw) return;
+          const data = JSON.parse(raw);
+          const els = Array.from(this.stage.querySelectorAll('h1, h2, h3, p, .chip-num, .chip-label, .info-line, .info-mono'));
+          els.forEach((el, idx) => {
+            const k = 'el_' + idx;
+            if (Object.prototype.hasOwnProperty.call(data, k)) {
+              el.innerHTML = data[k];
+            }
+          });
+        } catch (_) {}
+      }
+
+      exportEditedHtml() {
+        const wasEditing = this.isEditing;
+        if (wasEditing) this.toggleEditMode();
+        const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'nccu_emptyroom_radar_slides.html';
+        a.click();
+        URL.revokeObjectURL(url);
+        if (wasEditing) this.toggleEditMode();
+      }
+    }
+
+    new SlidePresentation();
+  </script>
+</body>
+</html>

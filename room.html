@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>教室週課表與回報 — 政大空教室雷達</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231F2BE0'/%3E%3Crect x='6' y='6' width='20' height='20' fill='none' stroke='%23F0EBDE' stroke-width='2'/%3E%3Crect x='13' y='13' width='6' height='6' fill='%23F0EBDE'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Hanken+Grotesk:wght@400;600&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&family=Noto+Sans+TC:wght@400;500&family=Noto+Serif+TC:wght@400;700&display=swap">
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" crossorigin="">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261218s">
+</head>
+<body data-map-style="liberty" data-view-mode="3d" data-signal="riso" data-grid="grid">
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-mark" aria-hidden="true">00</span>
+        <span class="brand-text">
+          <strong>政大空教室雷達</strong>
+          <small>NCCU EMPTYROOM RADAR · WENSHAN CAMPUS</small>
+        </span>
+      </a>
+      <nav class="main-nav" aria-label="主導覽列">
+        <a href="index.html" class="nav-link">
+          <span class="nav-code">01 RADAR</span>
+          <span>雷達地圖</span>
+        </a>
+        <a href="import.html" class="nav-link">
+          <span class="nav-code">02 IMPORT</span>
+          <span>匯入課表</span>
+        </a>
+        <a href="#" id="nav-kml-link" class="nav-link">
+          <span class="nav-code">03 KML</span>
+          <span>匯出 KML</span>
+        </a>
+        <a href="presentation/index.html" class="nav-link">
+          <span class="nav-code">04 SLIDES</span>
+          <span>專題簡報</span>
+        </a>
+        <div class="nav-tweaks-wrap">
+          <button type="button" id="tweaks-toggle-btn" class="nav-tweaks-btn" aria-expanded="false" aria-controls="tweaks-panel">
+            TWEAKS
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <div id="tweaks-panel" class="tweaks-panel" hidden aria-label="介面風格調整工具">
+    <div class="tweaks-head">
+      <span>TWEAKS // 顯示設定</span>
+      <button type="button" id="tweaks-close-btn" class="tweaks-close" aria-label="關閉調整面板">× CLOSE</button>
+    </div>
+    <div class="tweaks-body">
+      <div class="tweak-row">
+        <span class="tweak-label">01 / 地圖底圖</span>
+        <div class="tweak-seg tweak-seg-3" role="group" aria-label="地圖底圖">
+          <button type="button" class="tweak-opt active" data-tweak-key="mapStyle" data-tweak-value="liberty">立體現代 (3D 向量)</button>
+          <button type="button" class="tweak-opt" data-tweak-key="mapStyle" data-tweak-value="positron">極簡建築 (Positron)</button>
+          <button type="button" class="tweak-opt" data-tweak-key="mapStyle" data-tweak-value="bright">清晰導航 (Bright)</button>
+        </div>
+      </div>
+      <div class="tweak-row">
+        <span class="tweak-label">02 / 3D 視角</span>
+        <div class="tweak-seg" role="group" aria-label="3D 視角">
+          <button type="button" class="tweak-opt active" data-tweak-key="viewMode" data-tweak-value="3d">3D 立體</button>
+          <button type="button" class="tweak-opt" data-tweak-key="viewMode" data-tweak-value="2d">2D 平面</button>
+        </div>
+      </div>
+      <div class="tweak-row">
+        <span class="tweak-label">03 / 狀態色碼</span>
+        <div class="tweak-seg" role="group" aria-label="狀態色碼">
+          <button type="button" class="tweak-opt active" data-tweak-key="signal" data-tweak-value="riso">雙色孔版 (Risograph)</button>
+          <button type="button" class="tweak-opt" data-tweak-key="signal" data-tweak-value="traffic">三色燈號</button>
+        </div>
+      </div>
+      <div class="tweak-row">
+        <span class="tweak-label">04 / 背景格線</span>
+        <div class="tweak-seg" role="group" aria-label="背景格線">
+          <button type="button" class="tweak-opt active" data-tweak-key="grid" data-tweak-value="grid">顯示方格紙</button>
+          <button type="button" class="tweak-opt" data-tweak-key="grid" data-tweak-value="plain">純紙面</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="messages-container" class="messages-container" role="status" aria-live="polite" hidden></div>
+
+  <main class="main-content">
+<div class="breadcrumbs">
+  <a href="index.html">01 RADAR</a> /
+  <a id="room-building-crumb" href="index.html">--</a> /
+  <span id="room-number-crumb">--</span>
+</div>
+
+<div class="page-header">
+  <div>
+    <h1 id="room-title">載入教室課表...</h1>
+    <div id="room-badges" class="badge-row" style="margin-top: 0.5rem;"></div>
+  </div>
+  <a id="room-back-building-btn" href="index.html" class="btn btn-sm">&larr; 返回大樓課表</a>
+</div>
+
+<div class="two-col-grid">
+  <section class="panel">
+    <div class="section-bar">
+      <span class="section-bar-label">WEEKLY MATRIX // 週一至週五 16 節次完整課表</span>
+      <span id="room-matrix-label" class="section-bar-label">--</span>
+    </div>
+    <div id="room-week-matrix-wrap" class="matrix-wrap">
+      <div class="empty-state">LOADING WEEKLY MATRIX...</div>
+    </div>
+  </section>
+
+  <aside class="form-stack">
+    <section class="panel">
+      <div class="section-bar">
+        <span class="section-bar-label">CROWD REPORTS // 即時眾包狀態回報</span>
+      </div>
+      <div style="padding: 1rem 1.1rem;">
+        <div id="room-reports-container"></div>
+
+        <form id="room-report-form" class="form-stack">
+          <div class="form-field">
+            <label for="id_reporter_name">回報者暱稱</label>
+            <input type="text" id="id_reporter_name" name="reporter_name" class="form-control" maxlength="40" value="政大同學" placeholder="例如：資科系同學">
+          </div>
+          <div class="form-field">
+            <label for="id_status_tag">即時狀態</label>
+            <select id="id_status_tag" name="status_tag" class="form-select" required>
+              <option value="open">門已開可自習</option>
+              <option value="locked">教室已上鎖</option>
+              <option value="crowded">目前人多</option>
+              <option value="noisy">附近較吵雜</option>
+              <option value="great_ac">冷氣舒適</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="id_duration_minutes">有效時長</label>
+            <select id="id_duration_minutes" name="duration_minutes" class="form-select">
+              <option value="60">1 小時</option>
+              <option value="120" selected>2 小時（預設）</option>
+              <option value="180">3 小時</option>
+              <option value="240">4 小時</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="id_comment">補充說明</label>
+            <textarea id="id_comment" name="comment" rows="3" class="form-control" placeholder="補充插座位置、冷氣強度或門禁狀況..."></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary">送出即時回報 &rarr;</button>
+          <small class="mono" style="color: var(--ink-soft);">STATIC MODE：回報儲存於本機瀏覽器 localStorage，即時套用至雷達地圖排序。</small>
+        </form>
+      </div>
+    </section>
+  </aside>
+</div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>NCCU EMPTYROOM RADAR · 政大 16 官方節次 · 山下／山上坡度步行估算</span>
+      <span>STATIC GITHUB PAGES EDITION · MAPLIBRE GL 3D VECTOR + KML 2.2 EXPORT</span>
+    </div>
+  </footer>
+
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" crossorigin=""></script>
+  <script src="assets/js/tweaks.js?v=20261218s"></script>
+  <script src="assets/js/static_engine.js?v=20261218s"></script>
+  <script src="assets/js/room_page.js?v=20261218s"></script>
+</body>
+</html>

@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>政大空教室雷達 NCCU EmptyRoom Radar</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231F2BE0'/%3E%3Crect x='6' y='6' width='20' height='20' fill='none' stroke='%23F0EBDE' stroke-width='2'/%3E%3Crect x='13' y='13' width='6' height='6' fill='%23F0EBDE'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Hanken+Grotesk:wght@400;600&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&family=Noto+Sans+TC:wght@400;500&family=Noto+Serif+TC:wght@400;700&display=swap">
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" crossorigin="">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261218s">
+</head>
+<body data-map-style="liberty" data-view-mode="3d" data-signal="riso" data-grid="grid">
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-mark" aria-hidden="true">00</span>
+        <span class="brand-text">
+          <strong>政大空教室雷達</strong>
+          <small>NCCU EMPTYROOM RADAR · WENSHAN CAMPUS</small>
+        </span>
+      </a>
+      <nav class="main-nav" aria-label="主導覽列">
+        <a href="index.html" class="nav-link active">
+          <span class="nav-code">01 RADAR</span>
+          <span>雷達地圖</span>
+        </a>
+        <a href="import.html" class="nav-link">
+          <span class="nav-code">02 IMPORT</span>
+          <span>匯入課表</span>
+        </a>
+        <a href="#" id="nav-kml-link" class="nav-link">
+          <span class="nav-code">03 KML</span>
+          <span>匯出 KML</span>
+        </a>
+        <a href="presentation/index.html" class="nav-link">
+          <span class="nav-code">04 SLIDES</span>
+          <span>專題簡報</span>
+        </a>
+        <div class="nav-tweaks-wrap">
+          <button type="button" id="tweaks-toggle-btn" class="nav-tweaks-btn" aria-expanded="false" aria-controls="tweaks-panel">
+            TWEAKS
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <div id="tweaks-panel" class="tweaks-panel" hidden aria-label="介面風格調整工具">
+    <div class="tweaks-head">
+      <span>TWEAKS // 顯示設定</span>
+      <button type="button" id="tweaks-close-btn" class="tweaks-close" aria-label="關閉調整面板">× CLOSE</button>
+    </div>
+    <div class="tweaks-body">
+      <div class="tweak-row">
+        <span class="tweak-label">01 / 地圖底圖</span>
+        <div class="tweak-seg tweak-seg-3" role="group" aria-label="地圖底圖">
+          <button type="button" class="tweak-opt active" data-tweak-key="mapStyle" data-tweak-value="liberty">立體現代 (3D 向量)</button>
+          <button type="button" class="tweak-opt" data-tweak-key="mapStyle" data-tweak-value="positron">極簡建築 (Positron)</button>
+          <button type="button" class="tweak-opt" data-tweak-key="mapStyle" data-tweak-value="bright">清晰導航 (Bright)</button>
+        </div>
+      </div>
+      <div class="tweak-row">
+        <span class="tweak-label">02 / 3D 視角</span>
+        <div class="tweak-seg" role="group" aria-label="3D 視角">
+          <button type="button" class="tweak-opt active" data-tweak-key="viewMode" data-tweak-value="3d">3D 立體</button>
+          <button type="button" class="tweak-opt" data-tweak-key="viewMode" data-tweak-value="2d">2D 平面</button>
+        </div>
+      </div>
+      <div class="tweak-row">
+        <span class="tweak-label">03 / 狀態色碼</span>
+        <div class="tweak-seg" role="group" aria-label="狀態色碼">
+          <button type="button" class="tweak-opt active" data-tweak-key="signal" data-tweak-value="riso">雙色孔版 (Risograph)</button>
+          <button type="button" class="tweak-opt" data-tweak-key="signal" data-tweak-value="traffic">三色燈號</button>
+        </div>
+      </div>
+      <div class="tweak-row">
+        <span class="tweak-label">04 / 背景格線</span>
+        <div class="tweak-seg" role="group" aria-label="背景格線">
+          <button type="button" class="tweak-opt active" data-tweak-key="grid" data-tweak-value="grid">顯示方格紙</button>
+          <button type="button" class="tweak-opt" data-tweak-key="grid" data-tweak-value="plain">純紙面</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="messages-container" class="messages-container" role="status" aria-live="polite" hidden></div>
+
+  <main class="main-content">
+<section class="panel scrubber-panel" aria-label="節次時光軸">
+  <div class="section-bar">
+    <span class="section-bar-label">SECTION 01 // NCCU 16-PERIOD TIME-SCRUBBER</span>
+    <span class="section-bar-label">週一至週五 · 政大官方 16 節次</span>
+  </div>
+
+  <div class="scrubber-body">
+    <div class="scrubber-top">
+      <div class="day-pills" role="group" aria-label="星期選擇">
+        <button type="button" class="day-btn" data-day="1" aria-pressed="false">週一（一）</button>
+        <button type="button" class="day-btn" data-day="2" aria-pressed="false">週二（二）</button>
+        <button type="button" class="day-btn" data-day="3" aria-pressed="false">週三（三）</button>
+        <button type="button" class="day-btn" data-day="4" aria-pressed="false">週四（四）</button>
+        <button type="button" class="day-btn" data-day="5" aria-pressed="false">週五（五）</button>
+      </div>
+
+      <div class="scrubber-status">
+        <span id="current-slot-readout" class="current-slot-readout">LOADING...</span>
+        <button type="button" id="play-sweep-btn" class="btn btn-primary btn-sm">
+          <span id="play-sweep-icon" class="mono">[PLAY]</span>
+          <span id="play-sweep-label">時光掃描</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="period-track">
+      <div class="period-pills" id="period-pills" role="group" aria-label="政大16節次選擇">
+        <button type="button" class="period-btn" data-period="A" data-index="0" data-label="第A節 06:10-07:00" title="第A節 06:10-07:00"><strong>A</strong><span>06:10</span></button>
+        <button type="button" class="period-btn" data-period="B" data-index="1" data-label="第B節 07:10-08:00" title="第B節 07:10-08:00"><strong>B</strong><span>07:10</span></button>
+        <button type="button" class="period-btn" data-period="1" data-index="2" data-label="第1節 08:10-09:00" title="第1節 08:10-09:00"><strong>1</strong><span>08:10</span></button>
+        <button type="button" class="period-btn" data-period="2" data-index="3" data-label="第2節 09:10-10:00" title="第2節 09:10-10:00"><strong>2</strong><span>09:10</span></button>
+        <button type="button" class="period-btn" data-period="3" data-index="4" data-label="第3節 10:10-11:00" title="第3節 10:10-11:00"><strong>3</strong><span>10:10</span></button>
+        <button type="button" class="period-btn" data-period="4" data-index="5" data-label="第4節 11:10-12:00" title="第4節 11:10-12:00"><strong>4</strong><span>11:10</span></button>
+        <button type="button" class="period-btn" data-period="C" data-index="6" data-label="第C節 12:10-13:00" title="第C節 12:10-13:00"><strong>C</strong><span>12:10</span></button>
+        <button type="button" class="period-btn" data-period="D" data-index="7" data-label="第D節 13:10-14:00" title="第D節 13:10-14:00"><strong>D</strong><span>13:10</span></button>
+        <button type="button" class="period-btn" data-period="5" data-index="8" data-label="第5節 14:10-15:00" title="第5節 14:10-15:00"><strong>5</strong><span>14:10</span></button>
+        <button type="button" class="period-btn" data-period="6" data-index="9" data-label="第6節 15:10-16:00" title="第6節 15:10-16:00"><strong>6</strong><span>15:10</span></button>
+        <button type="button" class="period-btn" data-period="7" data-index="10" data-label="第7節 16:10-17:00" title="第7節 16:10-17:00"><strong>7</strong><span>16:10</span></button>
+        <button type="button" class="period-btn" data-period="8" data-index="11" data-label="第8節 17:10-18:00" title="第8節 17:10-18:00"><strong>8</strong><span>17:10</span></button>
+        <button type="button" class="period-btn" data-period="E" data-index="12" data-label="第E節 18:10-19:00" title="第E節 18:10-19:00"><strong>E</strong><span>18:10</span></button>
+        <button type="button" class="period-btn" data-period="F" data-index="13" data-label="第F節 19:10-20:00" title="第F節 19:10-20:00"><strong>F</strong><span>19:10</span></button>
+        <button type="button" class="period-btn" data-period="G" data-index="14" data-label="第G節 20:10-21:00" title="第G節 20:10-21:00"><strong>G</strong><span>20:10</span></button>
+        <button type="button" class="period-btn" data-period="H" data-index="15" data-label="第H節 21:10-22:00" title="第H節 21:10-22:00"><strong>H</strong><span>21:10</span></button>
+      </div>
+      <input
+        type="range"
+        id="period-slider"
+        class="period-slider"
+        min="0"
+        max="15"
+        value="0"
+        aria-label="節次滑桿"
+      >
+    </div>
+  </div>
+</section>
+
+<section class="panel filter-panel" aria-label="篩選與排序條件">
+  <div class="filter-group">
+    <label for="filter-zone">ZONE / 校區</label>
+    <select id="filter-zone" class="filter-select">
+      <option value="all">全部校區</option>
+      <option value="lower">山下校區</option>
+      <option value="upper">山上校區</option>
+    </select>
+  </div>
+
+  <div class="filter-group">
+    <label for="filter-origin">ORIGIN / 出發大樓</label>
+    <select id="filter-origin" class="filter-select">
+      <option value="">不指定（預設校門口）</option>
+      <option value="COM">商學院（COM）</option>
+      <option value="DHLIB">達賢圖書館（DHLIB）</option>
+      <option value="DR">大仁樓（DR）</option>
+      <option value="DY">大勇樓（DY）</option>
+      <option value="DZ">大智樓（DZ）</option>
+      <option value="GB">綜合院館北棟（GB）</option>
+      <option value="GBS">綜合院館南棟（GBS）</option>
+      <option value="GF">果夫樓（GF）</option>
+      <option value="INF">資訊大樓（INF）</option>
+      <option value="JT">井塘樓（JT）</option>
+      <option value="LAW">法學院大樓（LAW）</option>
+      <option value="NEWS">新聞館（NEWS）</option>
+      <option value="RES">研究大樓（RES）</option>
+      <option value="SSIC">社資中心（SSIC）</option>
+      <option value="XS">學思樓（XS）</option>
+      <option value="YX">逸仙樓（YX）</option>
+      <option value="ZX">志希樓（ZX）</option>
+      <option value="ARTS">藝文中心（ARTS）</option>
+      <option value="BN">百年樓（BN）</option>
+      <option value="COMM">傳播學院（COMM）</option>
+      <option value="DF">道藩樓（DF）</option>
+      <option value="INTL">國際大樓（INTL）</option>
+      <option value="JTAO">季陶樓（JTAO）</option>
+    </select>
+  </div>
+
+  <div class="filter-group">
+    <label for="filter-min-free">MIN FREE / 最少空堂</label>
+    <select id="filter-min-free" class="filter-select">
+      <option value="0">不限</option>
+      <option value="50">&gt;= 50 分鐘（1節+）</option>
+      <option value="110">&gt;= 110 分鐘（2節+）</option>
+      <option value="170">&gt;= 170 分鐘（3節+）</option>
+    </select>
+  </div>
+
+  <div class="filter-group">
+    <label for="filter-sort">SORT / 排序策略</label>
+    <select id="filter-sort" class="filter-select">
+      <option value="longest">空最久優先</option>
+      <option value="nearest">離我最近</option>
+      <option value="amenity">設備最佳</option>
+    </select>
+  </div>
+
+  <div class="filter-checks">
+    <label class="check-label">
+      <input type="checkbox" id="filter-outlets">
+      <span>有插座</span>
+    </label>
+    <label class="check-label">
+      <input type="checkbox" id="filter-ac">
+      <span>有冷氣</span>
+    </label>
+  </div>
+
+  <div class="filter-actions">
+    <a href="#" id="export-kml-btn" class="btn btn-sm">
+      <span class="mono">[KML]</span>
+      <span>匯出此時段 KML</span>
+    </a>
+  </div>
+</section>
+
+<section class="radar-split">
+  <div class="panel map-panel">
+    <div class="map-toolbar">
+      <span class="map-toolbar-title">政大 3D 向量校園空教室地圖</span>
+      <div class="map-toolbar-right">
+        <div class="map-legend">
+          <span class="legend-item"><i class="legend-swatch good"></i>充裕 (&ge;50%)</span>
+          <span class="legend-item"><i class="legend-swatch tight"></i>吃緊 (&lt;50%)</span>
+          <span class="legend-item"><i class="legend-swatch full"></i>客滿 (0)</span>
+        </div>
+        <button type="button" id="map-view-toggle-btn" class="btn btn-sm mono" aria-pressed="true">3D 立體</button>
+      </div>
+    </div>
+    <div id="campus-map" class="radar-map-canvas" aria-label="政大 3D 向量互動地圖"></div>
+    <div id="map-offline-fallback" class="map-offline-fallback" hidden>
+      <strong class="mono">[OFFLINE FALLBACK]</strong> 目前向量圖磚載入異常，仍可點擊下方大樓篩選右側空教室清單：
+      <div id="offline-building-chips" class="badge-row" style="margin-top: 0.45rem;"></div>
+    </div>
+  </div>
+
+  <div class="results-pane">
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <span class="kpi-label">TOTAL ROOMS / 篩選總教室</span>
+        <span class="kpi-value" id="kpi-total-rooms">--</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">FREE NOW / 目前空教室</span>
+        <span class="kpi-value" id="kpi-free-rooms">--</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">BUILDINGS / 有空房大樓</span>
+        <span class="kpi-value" id="kpi-buildings-free">--</span>
+      </div>
+    </div>
+
+    <div id="selected-building-banner" class="active-building-banner">
+      <span id="selected-building-text">全校推薦空教室</span>
+      <div id="selected-building-actions" class="badge-row" hidden>
+        <a id="selected-building-detail-link" href="#" class="btn btn-sm">大樓課表 &rarr;</a>
+        <button type="button" id="clear-building-btn" class="btn btn-sm">[RESET] 顯示全部大樓</button>
+      </div>
+    </div>
+
+    <div id="rooms-list" class="rooms-scroll" aria-live="polite">
+      <div class="empty-state">SCANNING NCCU CLASSROOMS...</div>
+    </div>
+  </div>
+</section>
+
+<div id="radar-config" hidden></div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>NCCU EMPTYROOM RADAR · 政大 16 官方節次 · 山下／山上坡度步行估算</span>
+      <span>STATIC GITHUB PAGES EDITION · MAPLIBRE GL 3D VECTOR + KML 2.2 EXPORT</span>
+    </div>
+  </footer>
+
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" crossorigin=""></script>
+  <script src="assets/js/tweaks.js?v=20261218s"></script>
+  <script src="assets/js/static_engine.js?v=20261218s"></script>
+  <script src="assets/js/radar_map_static.js?v=20261218s"></script>
+</body>
+</html>
